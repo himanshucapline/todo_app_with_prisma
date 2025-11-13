@@ -1,4 +1,5 @@
 // repositories/todoRepository.js
+/*
 const db = require("../db");
 
 class TodoRepository {
@@ -62,3 +63,4 @@ class TodoRepository {
 }
 
 module.exports = TodoRepository;
+*/

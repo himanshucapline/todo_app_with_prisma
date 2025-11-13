@@ -1,52 +1,63 @@
 const express = require("express");
+const prisma = require("../prismaClient.js");
+
 const router = express.Router();
-const Todo = require("../models/todo");
 
-router.get("/", async (req, res) => {
-  try {
-    const todos = await Todo.getAll();
-    res.json(todos);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.get("/:id", async (req,res) => {
-  try {
-    const {id} = req.params;
-    const todos =  await Todo.getById(id);
-    res.json(todos);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  } 
-});
-
+// ✅ Create Todo
 router.post("/", async (req, res) => {
   try {
     const { title, description, status } = req.body;
-    const newTodo = await Todo.create(title, description, status);
+
+    const newTodo = await prisma.todo.create({
+      data: {
+        title,
+        description,
+        status,
+      },
+    });
+
     res.json(newTodo);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-
-router.put("/:id", async (req, res) => {
+// ✅ Get All Todos
+router.get("/", async (req, res) => {
   try {
-    const { id } = req.params;
-    const { completed } = req.body;
-    await Todo.update(id, completed);
-    res.json({ message: "Todo updated successfully" });
+    const todos = await prisma.todo.findMany();
+    res.json(todos);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
+// ✅ Update Todo
+router.put("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, description, status } = req.body;
+
+    const updatedTodo = await prisma.todo.update({
+      where: { id: parseInt(id) },
+      data: { title, description, status },
+    });
+
+    res.json(updatedTodo);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ✅ Delete Todo
 router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    await Todo.delete(id);
+
+    await prisma.todo.delete({
+      where: { id: parseInt(id) },
+    });
+
     res.json({ message: "Todo deleted successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
